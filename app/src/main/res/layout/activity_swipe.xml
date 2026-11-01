@@ -12,12 +12,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="🎮 GameFindr"
+        android:text="GameFindr"
         android:textColor="#FFFFFF"
         android:textSize="24sp"
         android:textStyle="bold" />
 
-    <!-- Karta z grą -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card"
         android:layout_width="match_parent"
@@ -48,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:text="Nazwa gry"
+                android:text="nazwa gry"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -58,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Gatunek"
+                android:text="gatunek"
                 android:textColor="#DDFFFFFF"
                 android:textSize="16sp" />
 
@@ -68,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:text="Opis gry"
+                android:text="opis gry"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp" />
         </LinearLayout>
@@ -102,5 +101,13 @@
             android:textSize="28sp" />
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btnLikedList"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#2A2A3A"
+        android:text="polubione (0)"
+        android:textColor="#FFFFFF" />
 
 </LinearLayout>

@@ -16,5 +16,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnStart).setOnClickListener {
             startActivity(Intent(this, SwipeActivity::class.java))
         }
+
+        // Przycisk "Polubione" -> lista polubionych gier
+        findViewById<Button>(R.id.btnLiked).setOnClickListener {
+            startActivity(Intent(this, LikedActivity::class.java))
+        }
     }
 }

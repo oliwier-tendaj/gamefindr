@@ -1,6 +1,7 @@
 package com.example.gamefindr
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.GestureDetector
@@ -24,6 +25,7 @@ class SwipeActivity : AppCompatActivity() {
     private lateinit var tvDescription: TextView
     private lateinit var btnNope: Button
     private lateinit var btnLike: Button
+    private lateinit var btnLikedList: Button
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,9 +40,13 @@ class SwipeActivity : AppCompatActivity() {
         tvDescription = findViewById(R.id.tvDescription)
         btnNope = findViewById(R.id.btnNope)
         btnLike = findViewById(R.id.btnLike)
+        btnLikedList = findViewById(R.id.btnLikedList)
 
         btnNope.setOnClickListener { swipe(liked = false) }
         btnLike.setOnClickListener { swipe(liked = true) }
+        btnLikedList.setOnClickListener {
+            startActivity(Intent(this, LikedActivity::class.java))
+        }
 
         // Przesuwanie karty palcem (szybki ruch w lewo/prawo)
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
@@ -59,6 +65,12 @@ class SwipeActivity : AppCompatActivity() {
         showGame()
     }
 
+    // Po powrocie z listy polubionych odświeżamy licznik
+    override fun onResume() {
+        super.onResume()
+        updateLikedCounter()
+    }
+
     // FUNKCJA: wyświetla aktualną grę na karcie
     private fun showGame() {
         val games = GameRepository.games
@@ -68,7 +80,7 @@ class SwipeActivity : AppCompatActivity() {
             tvEmoji.text = "🏁"
             tvName.text = "Koniec gier!"
             tvGenre.text = ""
-            tvDescription.text = "Przejrzałeś wszystkie gry."
+            tvDescription.text = "Zobacz, co polubiłeś, klikając przycisk na dole."
             card.setCardBackgroundColor(Color.parseColor("#2A2A3A"))
             btnNope.isEnabled = false
             btnLike.isEnabled = false
@@ -92,6 +104,7 @@ class SwipeActivity : AppCompatActivity() {
             if (game !in GameRepository.likedGames) {
                 GameRepository.likedGames.add(game)
             }
+            updateLikedCounter()
         }
 
         isAnimating = true
@@ -110,5 +123,9 @@ class SwipeActivity : AppCompatActivity() {
                 showGame()
             }
             .start()
+    }
+
+    private fun updateLikedCounter() {
+        btnLikedList.text = "Polubione (${GameRepository.likedGames.size})"
     }
 }
