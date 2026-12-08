@@ -46,6 +46,7 @@ class SwipeActivity : AppCompatActivity() {
         tvGenre = findViewById(R.id.tvGenre)
         tvDescription = findViewById(R.id.tvDescription)
         btnNope = findViewById(R.id.btnNope)
+        btnUndo = findViewById(R.id.btnUndo)
         btnLike = findViewById(R.id.btnLike)
         btnLikedList = findViewById(R.id.btnLikedList)
 
@@ -60,6 +61,7 @@ class SwipeActivity : AppCompatActivity() {
 
         btnNope.setOnClickListener { swipe(liked = false) }
         btnLike.setOnClickListener { swipe(liked = true) }
+        btnUndo.setOnClickListener { undo() }
         btnLikedList.setOnClickListener {
             startActivity(Intent(this, LikedActivity::class.java))
         }
@@ -89,7 +91,6 @@ class SwipeActivity : AppCompatActivity() {
 
     // display teraz gry
     private fun showGame() {
-        val games = GameRepository.games
 
         if (currentIndex >= games.size) {
             // Skończyły się gry
@@ -108,6 +109,8 @@ class SwipeActivity : AppCompatActivity() {
         tvGenre.text = game.genre
         tvDescription.text = game.description
         card.setCardBackgroundColor(Color.parseColor(game.color))
+        setButtonEnabled(btnNope, true)
+        setButtonEnabled(btnLike, true)
     }
 
     // animacja przesowania gry
