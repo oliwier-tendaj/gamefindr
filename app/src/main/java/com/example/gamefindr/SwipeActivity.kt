@@ -12,18 +12,24 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
 import kotlin.math.abs
 
-// WIDOK 2: karty z grami – przesuń w prawo (❤) albo w lewo (✖), jak na Tinderze
+// activity 2 swipe left or right
 class SwipeActivity : AppCompatActivity() {
 
+
+    private lateinit var games: List<Game>  // gry do pokazania
     private var currentIndex = 0          // która gra jest teraz pokazywana
     private var isAnimating = false       // żeby nie dało się przesunąć dwóch kart naraz
 
+    private val history = mutableListOf<Boolean>()
+
     private lateinit var card: MaterialCardView
+    private lateinit var tvTitle: TextView
     private lateinit var tvEmoji: TextView
     private lateinit var tvName: TextView
     private lateinit var tvGenre: TextView
     private lateinit var tvDescription: TextView
     private lateinit var btnNope: Button
+    private lateinit var btnUndo: Button
     private lateinit var btnLike: Button
     private lateinit var btnLikedList: Button
 
@@ -32,8 +38,9 @@ class SwipeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_swipe)
 
-        // Łączymy zmienne z elementami z XML-a
+        // połączenie zmiennych z elementami z xml
         card = findViewById(R.id.card)
+        tvTitle = findViewById(R.id.tvTitle)
         tvEmoji = findViewById(R.id.tvEmoji)
         tvName = findViewById(R.id.tvName)
         tvGenre = findViewById(R.id.tvGenre)
@@ -42,13 +49,22 @@ class SwipeActivity : AppCompatActivity() {
         btnLike = findViewById(R.id.btnLike)
         btnLikedList = findViewById(R.id.btnLikedList)
 
+        // odczytanie gatunku
+        val genre = intent.getStringExtra(MainActivity.EXTRA_GENRE) ?: MainActivity.ALL_GENRES
+        games = if (genre == MainActivity.ALL_GENRES) {
+            GameRepository.games
+        } else {
+            GameRepository.filterByGenre(genre)
+        }
+        tvTitle.text = if (genre == MainActivity.ALL_GENRES) "gamefindr" else "$genre"
+
         btnNope.setOnClickListener { swipe(liked = false) }
         btnLike.setOnClickListener { swipe(liked = true) }
         btnLikedList.setOnClickListener {
             startActivity(Intent(this, LikedActivity::class.java))
         }
 
-        // Przesuwanie karty palcem (szybki ruch w lewo/prawo)
+        // przesuwanie palcem left/right
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent): Boolean = true
 
@@ -65,22 +81,21 @@ class SwipeActivity : AppCompatActivity() {
         showGame()
     }
 
-    // Po powrocie z listy polubionych odświeżamy licznik
+    // refresh countera
     override fun onResume() {
         super.onResume()
         updateLikedCounter()
     }
 
-    // FUNKCJA: wyświetla aktualną grę na karcie
+    // display teraz gry
     private fun showGame() {
         val games = GameRepository.games
 
         if (currentIndex >= games.size) {
             // Skończyły się gry
-            tvEmoji.text = "🏁"
-            tvName.text = "Koniec gier!"
+            tvName.text = "koniec gier"
             tvGenre.text = ""
-            tvDescription.text = "Zobacz, co polubiłeś, klikając przycisk na dole."
+            tvDescription.text = "zobacz, co polubiłeś, klikając przycisk na dole"
             card.setCardBackgroundColor(Color.parseColor("#2A2A3A"))
             btnNope.isEnabled = false
             btnLike.isEnabled = false
@@ -95,17 +110,19 @@ class SwipeActivity : AppCompatActivity() {
         card.setCardBackgroundColor(Color.parseColor(game.color))
     }
 
-    // FUNKCJA: przesuwa kartę w bok (animacja) i pokazuje następną grę
+    // animacja przesowania gry
     private fun swipe(liked: Boolean) {
-        if (isAnimating || currentIndex >= GameRepository.games.size) return
+        if (isAnimating || currentIndex >= games.size) return
 
-        if (liked) {
-            val game = GameRepository.games[currentIndex]
-            if (game !in GameRepository.likedGames) {
-                GameRepository.likedGames.add(game)
-            }
+        val game = games[currentIndex]
+
+        // Dodajemy do polubionych tylko jeśli jeszcze jej tam nie ma
+        val addedToLiked = liked && game !in GameRepository.likedGames
+        if (addedToLiked) {
+            GameRepository.likedGames.add(game)
             updateLikedCounter()
         }
+        history.add(addedToLiked)   // dodanie do historii
 
         isAnimating = true
         val direction = if (liked) 1 else -1
@@ -115,7 +132,7 @@ class SwipeActivity : AppCompatActivity() {
             .rotation(direction * 20f)
             .setDuration(250)
             .withEndAction {
-                // Karta wraca na środek z nową grą
+                // back
                 currentIndex++
                 card.translationX = 0f
                 card.rotation = 0f
@@ -123,6 +140,28 @@ class SwipeActivity : AppCompatActivity() {
                 showGame()
             }
             .start()
+    }
+
+    // cofanie gry
+    private fun undo() {
+        if (isAnimating || currentIndex == 0) return
+
+        currentIndex--
+        val wasAddedToLiked = history.removeAt(history.lastIndex)
+
+        // usun gre z liked
+        if (wasAddedToLiked) {
+            GameRepository.likedGames.remove(games[currentIndex])
+            updateLikedCounter()
+        }
+
+        showGame()
+    }
+
+    // wylaczanie przycisku i zmiana transparency
+    private fun setButtonEnabled(button: Button, enabled: Boolean) {
+        button.isEnabled = enabled
+        button.alpha = if (enabled) 1f else 0.4f
     }
 
     private fun updateLikedCounter() {

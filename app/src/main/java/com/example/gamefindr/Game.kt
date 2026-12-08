@@ -16,14 +16,14 @@ object GameRepository {
 
     // lista gier do swipe'owania
     val games = listOf(
-        Game(1091500, "cyberpunk 2077", "przykładowy gatunek", "przykładowy opis", "🎮", "#B8860B"),
-        Game(1086940, "baldur's gate 3", "przykładowy gatunek", "przykładowy opis", "🎮", "#6A1B9A"),
-        Game(730, "counter-strike 2", "przykładowy gatunek", "przykładowy opis", "🎮", "#E65100"),
-        Game(413150, "stardew valley", "przykładowy gatunek", "przykładowy opis", "🎮", "#2E7D32"),
-        Game(367520, "hollow knight", "przykładowy gatunek", "przykładowy opis", "🎮", "#283593"),
-        Game(105600, "terraria", "przykładowy gatunek", "przykładowy opis", "🎮", "#00838F"),
-        Game(1966720, "lethal company", "przykładowy gatunek", "przykładowy opis", "🎮", "#4E342E"),
-        Game(252950, "rocket league", "przykładowy gatunek", "przykładowy opis", "🎮", "#1565C0")
+        Game(1091500, "cyberpunk 2077", "gatunek1, gatunek2", "przykładowy opis", "🎮", "#B8860B"),
+        Game(1086940, "baldur's gate 3", "gatunek1", "przykładowy opis", "🎮", "#6A1B9A"),
+        Game(730, "counter-strike 2", "gatunek2", "przykładowy opis", "🎮", "#E65100"),
+        Game(413150, "stardew valley", "gatunek3", "przykładowy opis", "🎮", "#2E7D32"),
+        Game(367520, "hollow knight", "gatunek1, gatunek3", "przykładowy opis", "🎮", "#283593"),
+        Game(105600, "terraria", "gatunek2, gatunek3", "przykładowy opis", "🎮", "#00838F"),
+        Game(1966720, "lethal company", "gatunek4", "przykładowy opis", "🎮", "#4E342E"),
+        Game(252950, "rocket league", "gatunek3, gatunek4", "przykładowy opis", "🎮", "#1565C0")
     )
 
     // gry ktore dostaly serduszko
@@ -39,8 +39,18 @@ object GameRepository {
         return "https://cdn.cloudflare.steamstatic.com/steam/apps/${game.steamAppId}/header.jpg"
     }
 
-    // zwraca tylko gry z danego gatunku, np. "RPG" (nieuzywane, na pozniej)
+    // zwraca tylko gry z danego gatunku
     fun filterByGenre(genre: String): List<Game> {
         return games.filter { it.genre.contains(genre, ignoreCase = true) }
+    }
+
+    // zwraca liste wszystkich gatunkow bez powtorek
+    // "gatunek1 , gatunek2" dzieli na "gatunek1" i "gatunek2"
+    fun allGenres(): List<String> {
+        return games
+            .flatMap { it.genre.split(",") }
+            .map { it.trim() }
+            .distinct()
+            .sorted()
     }
 }
